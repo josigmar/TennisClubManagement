@@ -1,0 +1,53 @@
+<div class="login-container">
+  
+  <div class="card shadow border-0">
+    <div class="card-header glass-panel glass-bg-dark text-white text-center py-3">
+      <h4 class="mb-0 fw-bold">Club de Tenis</h4>
+    </div>
+    
+    <div class="card-body glass-panel glass-bg-light p-4">
+      
+      <div *ngIf="errorMessage" class="alert alert-danger shadow-sm">
+        {{ errorMessage }}
+      </div>
+      
+      <form (ngSubmit)="login()">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-white">Email</label>
+          <input type="email" class="form-control form-control-lg glass-panel glass-input" name="email" [(ngModel)]="email" required>
+        </div>
+        
+        <div class="mb-4">
+          <label class="form-label small fw-bold text-white">Contraseña</label>
+          <input type="password" class="form-control form-control-lg glass-panel glass-input" name="password" [(ngModel)]="password" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">Iniciar Sesión</button>
+
+        <div class="text-center mt-4">
+          <span class="text-white small">¿No tienes cuenta?</span>
+          <a routerLink="/register" class="text-info text-decoration-none fw-bold small ms-1">Regístrate aquí</a>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+</div>
+
+<div class="modal fade" id="loginSuccessModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow border-0">
+      <div class="modal-header bg-success text-white">
+        <h5 class="modal-title">¡Login Correcto!</h5>
+      </div>
+      <div class="modal-body text-center py-4">
+        <h4 class="mb-3">{{ successMessage }}</h4>
+        <p>Tu acceso ha sido validado correctamente.</p>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" id="btnAceptarLogin" class="btn btn-success px-4" (click)="redirectToDashboard()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+</div>

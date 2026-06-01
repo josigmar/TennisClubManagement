@@ -1,0 +1,78 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm z-index-navbar py-2">
+  <div class="container">
+    
+    <a class="navbar-brand fw-bold d-flex align-items-center" routerLink="/home">
+      <img src="/images/logo.png" 
+           alt="Logo" 
+           class="rounded-circle bg-white p-1 me-2 me-md-3" 
+           style="width: 55px; height: 55px; object-fit: contain;">
+      <span class="d-none d-sm-inline">Club de Tenis</span>
+    </a>
+    
+    <div class="d-flex align-items-center order-lg-3 ms-auto">
+      
+      <div class="vr text-white mx-1 mx-md-2" style="opacity: 0.4;"></div>
+
+      <button class="navbar-toggler border-0 p-1 mx-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon" style="width: 1.2rem; height: 1.2rem;"></span>
+      </button>
+
+      <a style="cursor: pointer;" 
+         class="nav-social-link text-white mx-1 mx-md-2" 
+         title="Ver Información y Noticias"
+         data-bs-toggle="offcanvas" 
+         data-bs-target="#offcanvasMenu">
+        <i class="bi bi-bookmark-fill fs-5"></i>
+      </a>      
+
+      <div class="vr text-white mx-1 mx-md-2" style="opacity: 0.4;"></div>
+
+      <div class="d-flex gap-2 gap-md-3 align-items-center ms-1 ms-md-2"
+           [ngClass]="{'opacity-0 pointer-events-none': isOffcanvasOpen}"
+           style="transition: opacity 0.3s ease-in-out;">          
+        <a href="mailto:info@tfcclubtenis.com" class="nav-social-link text-white" target="_blank"><i class="bi bi-envelope fs-5"></i></a>
+        <a href="https://www.facebook.com" class="nav-social-link text-white" target="_blank"><i class="bi bi-facebook fs-5"></i></a>
+        <a href="https://www.instagram.com" class="nav-social-link text-white" target="_blank"><i class="bi bi-instagram fs-5"></i></a>
+        <a href="https://www.twitter.com" class="nav-social-link text-white" target="_blank"><i class="bi bi-twitter-x fs-5"></i></a>
+        <a href="https://web.whatsapp.com" class="nav-social-link text-white" target="_blank"><i class="bi bi-whatsapp fs-5"></i></a>
+        <a href="https://www.youtube.com" class="nav-social-link text-white" target="_blank"><i class="bi bi-youtube fs-5"></i></a>        
+      </div>
+
+    </div>
+    
+    <div class="collapse navbar-collapse order-lg-2" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center mt-3 mt-lg-0">
+        
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/home" routerLinkActive="active">Inicio</a>
+        </li>
+        
+        <li class="nav-item">
+          <a class="nav-link ms-lg-3" routerLink="/news" routerLinkActive="active">Noticias</a>
+        </li>
+        
+        <li class="nav-item" *ngIf="!loggedUser">
+          <a class="nav-link ms-lg-3" routerLink="/login" routerLinkActive="active">Iniciar Sesión</a>
+        </li>
+
+        <li class="nav-item" *ngIf="loggedUser?.role === 'user'">
+          <a class="nav-link ms-lg-3" routerLink="/user-dashboard" routerLinkActive="active">Panel de Usuario</a>
+        </li>
+
+        <li class="nav-item" *ngIf="loggedUser?.role === 'admin'">
+          <a class="nav-link ms-lg-2" routerLink="/admin-dashboard" routerLinkActive="active">Panel de Administración</a>
+        </li>
+
+        <li class="nav-item" *ngIf="loggedUser">
+          <button class="btn btn-outline-danger btn-sm ms-lg-3 mt-2 mt-lg-0 fw-bold shadow-sm" (click)="logout()">
+            Cerrar Sesión
+          </button>
+        </li>
+        
+      </ul>
+    </div>
+
+  </div>
+</nav>
+
+<app-offcanvas-menu></app-offcanvas-menu>

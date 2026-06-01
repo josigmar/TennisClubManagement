@@ -1,0 +1,139 @@
+<div class="container mt-5">
+  <div class="row">
+    
+    <div class="col-12 mb-4">
+      <div class="card shadow">
+        <div class="card-header glass-panel glass-bg-info text-white d-flex justify-content-between align-items-center">
+          <h4 class="text-white">Gestión de Noticias</h4>
+        </div>
+        <div class="card-body glass-panel glass-bg-light">          
+          <p class="mb-0 text-white">Bienvenido al sistema. Tu nivel de acceso actual es: 
+            <span class="badge bg-warning text-dark text-uppercase">{{ userRole }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 mb-4" *ngIf="successMessage || errorMessage">
+      <div *ngIf="successMessage" class="alert alert-success shadow-sm d-flex align-items-center mb-0 fade show">
+        <span class="me-2 fw-bold">✓</span>
+        <div>{{ successMessage }}</div>
+      </div>
+      <div *ngIf="errorMessage" class="alert alert-danger shadow-sm d-flex align-items-center mb-0 fade show">
+        <span class="me-2 fw-bold">⚠</span>
+        <div>{{ errorMessage }}</div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card shadow">
+        <div class="card-header glass-panel glass-bg-secondary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Listado de Entradas</h5>
+          <button class="btn btn-sm btn-light" (click)="openNewModal()">Nueva Entrada</button>
+        </div>
+        <div class="card-body p-0">
+          
+          <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 text-center align-middle">
+              <thead class="table-dark">
+                <tr>
+                  <th>Imagen</th>
+                  <th>Título</th>
+                  <th>Fecha</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let news of newsList">  
+                  <td class="text-center align-middle">
+                    <img *ngIf="news.imagen" 
+                        [src]="'/images/news/' + news.imagen" 
+                        style="width: 50px; height: 50px; object-fit: cover;" 
+                        class="rounded shadow-sm">
+                        
+                    <div *ngIf="!news.imagen" 
+                        class="bg-secondary text-white rounded d-flex justify-content-center align-items-center mx-auto" 
+                        style="width: 50px; height: 50px;">
+                      <i class="bi bi-image text-white-50"></i>
+                    </div>
+                  </td>
+                  
+                  <td class="fw-bold">{{ news.titulo }}</td>
+                  <td>{{ news.fecha | date:'dd/MM/yyyy' }}</td>
+                  <td>
+                    <button class="btn btn-outline-primary btn-sm me-2" (click)="editNews(news)">Editar</button>
+                    <button class="btn btn-outline-danger btn-sm" (click)="promptDelete(news.id_noticia)">Eliminar</button>
+                  </td>                  
+                </tr>
+
+                <tr *ngIf="newsList.length === 0 && !errorMessage">
+                  <td colspan="4" class="py-4 text-muted">
+                    <em>No hay noticias publicadas en el sistema.</em>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal fade" id="newsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ isEditing ? 'Editar Entrada' : 'Nueva Entrada' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveNews()" #newsForm="ngForm">
+          
+          <div class="mb-3">
+            <label class="form-label">Título</label>
+            <input type="text" class="form-control" [(ngModel)]="newEntry.titulo" name="titulo" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Cuerpo del texto</label>
+            <textarea class="form-control" [(ngModel)]="newEntry.cuerpo" name="cuerpo" rows="4" required></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Nombre del archivo imagen</label>
+            <input type="text" class="form-control" [(ngModel)]="newEntry.imagen" name="imagen" placeholder="ejemplo: noticia1.jpg">
+          </div>
+
+          <div class="modal-footer mt-4">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" (click)="resetForm()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="!newsForm.form.valid">
+                {{ isEditing ? 'Guardar Cambios' : 'Publicar Entrada' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow border-0 border-top border-danger border-4">
+      <div class="modal-header bg-white border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center pb-4 px-4">
+        <div class="mb-3"><span style="font-size: 3.5rem; color: #dc3545;">🗑️</span></div>
+        <h4 class="mb-3 fw-bold text-dark">¿Eliminar entrada?</h4>
+        <p class="text-muted mb-4">¿Estás seguro de que deseas eliminar esta noticia definitivamente?</p>
+        <div class="d-flex justify-content-center gap-3">
+          <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Atrás</button>
+          <button type="button" class="btn btn-danger px-4 fw-bold shadow-sm" (click)="executeDelete()">Sí, eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

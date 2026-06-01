@@ -1,0 +1,46 @@
+.z-index-navbar {
+  position: relative;
+  z-index: 1050;
+}
+
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  font-size: 1.6rem;
+  letter-spacing: 0.5px;
+}
+
+/* ENLACES DE NAVEGACIÓN */
+.navbar-nav .nav-link {
+  position: relative;
+  color: #ffffff !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.5rem 1rem !important;
+  transition: color 0.3s ease-in-out;
+}
+
+/* Línea invisible */
+.navbar-nav .nav-link::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  bottom: 0;
+  width: 0; 
+  height: 3px; 
+  background-color: #0dcaf0; 
+  transition: width 0.3s ease-in-out; 
+}
+
+/* Hover y Activo: Cambio a color info */
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link.active {
+  color: #0dcaf0 !important;
+}
+
+/* Hover y Activo: Expansión de la línea restando el padding lateral */
+.navbar-nav .nav-link:hover::after,
+.navbar-nav .nav-link.active::after {
+  width: calc(100% - 2rem); 
+}

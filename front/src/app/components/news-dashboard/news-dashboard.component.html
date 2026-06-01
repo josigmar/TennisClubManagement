@@ -1,0 +1,44 @@
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    
+    <div class="col-md-6 col-lg-4 mb-4" *ngFor="let news of newsList">
+      <div class="card shadow h-100 glass-panel border-0">
+        
+        <div class="card-header glass-panel glass-bg-dark text-white text-center border-0 pt-3 pb-3">
+          <h5 class="card-title text-white fw-bold mb-0">{{ news.titulo }}</h5>
+        </div>
+        
+        <div class="card-body glass-panel glass-bg-light d-flex flex-column">
+          
+          <div class="text-center mb-3">
+            <img *ngIf="news.imagen" 
+                 [src]="'/images/news/' + news.imagen" 
+                 class="img-fluid rounded shadow-sm" 
+                 style="height: 200px; width: 100%; object-fit: cover;" 
+                 alt="Imagen de la noticia">
+            
+            <div *ngIf="!news.imagen" 
+                 class="bg-secondary bg-opacity-50 rounded d-flex justify-content-center align-items-center w-100 shadow-sm" 
+                 style="height: 200px;">
+              <i class="bi bi-image text-white-50" style="font-size: 3rem;"></i>
+            </div>
+          </div>
+
+          <p class="text-white opacity-75 small mb-3 border-bottom border-secondary pb-2">
+            <i class="bi bi-calendar3 me-2 text-info"></i>{{ news.fecha | date:'dd/MM/yyyy' }}
+          </p>
+
+          <p class="card-text text-white" style="white-space: pre-wrap;">{{ news.cuerpo }}</p>
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 text-center mt-4" *ngIf="newsList.length === 0">
+      <div class="alert glass-panel glass-bg-dark text-white d-inline-block px-5">
+        <i class="bi bi-info-circle text-info me-2"></i> No hay entradas publicadas actualmente.
+      </div>
+    </div>
+
+  </div>
+</div>

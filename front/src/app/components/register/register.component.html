@@ -1,0 +1,284 @@
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      
+      <div class="position-relative mt-5">
+        
+        <div class="position-absolute top-0 start-50 translate-middle" style="z-index: 10;">
+          <div class="bg-info rounded-circle p-3 d-flex justify-content-center align-items-center" style="width: 100px; height: 100px;">
+            <i class="bi bi-person text-white" style="font-size: 2.5rem;"></i>
+          </div>
+        </div>
+
+        <div class="card shadow glass-panel glass-bg-secondary text-white border-0">       
+
+          <div class="card-header glass-panel glass-bg-dark border-0 pt-5 text-center">
+            <h3 class="my-2 mt-4">Crear cuenta</h3>
+          </div>
+          
+          <div class="card-body">
+
+            <div *ngIf="successMessage" class="alert alert-success" role="alert">
+              {{ successMessage }}
+            </div>
+            <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+              {{ errorMessage }}
+            </div>
+
+            <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" (input)="errorMessage = ''">
+              
+              <div class="row g-3">
+                <h5 class="text-info border-bottom border-info pb-2">Datos de Cuenta</h5>
+                <div class="col-md-6">
+                  <label class="form-label">
+                    Email <span class="text-danger fw-bold" *ngIf="!registerForm.get('email')?.value">*</span>
+                  </label>
+                  <input type="email" 
+                         formControlName="email" 
+                         class="form-control glass-panel glass-input" 
+                         [ngClass]="{'is-invalid': registerForm.get('email')?.invalid && (registerForm.get('email')?.touched || registerForm.get('email')?.dirty)}"
+                         placeholder="usuario@example.com">
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('email')?.invalid && (registerForm.get('email')?.touched || registerForm.get('email')?.dirty)">
+                    <span *ngIf="registerForm.get('email')?.errors?.['required']">El email es obligatorio.</span>
+                    <span *ngIf="registerForm.get('email')?.errors?.['pattern']">Introduce un formato de email válido (ej: usuario@dominio.com).</span>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">
+                    Contraseña <span class="text-danger fw-bold" *ngIf="!registerForm.get('password')?.value">*</span>
+                  </label>
+                  <div class="input-group">
+                    <input [type]="isPasswordVisible ? 'text' : 'password'" 
+                           formControlName="password" 
+                           class="form-control glass-panel glass-input" 
+                           [ngClass]="{'is-invalid': registerForm.get('password')?.invalid && (registerForm.get('password')?.touched || registerForm.get('password')?.dirty)}"
+                           placeholder="******"
+                           (focus)="onPasswordFocus()"
+                           (blur)="onPasswordBlur()">
+                    <button type="button" class="btn btn-outline-light" (click)="togglePasswordVisibility()" style="border-color: #ced4da;">
+                      <i [class]="isPasswordVisible ? 'bi bi-eye-slash' : 'bi bi-eye'"></i>
+                    </button>
+                  </div>
+                  
+                  <div class="form-text text-warning small mt-1" *ngIf="isPasswordFocused && !registerForm.get('password')?.touched">
+                    Debe contener mínimo 6 caracteres: 1 letra, 1 número y 1 carácter especial.
+                  </div>
+
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('password')?.invalid && (registerForm.get('password')?.touched || registerForm.get('password')?.dirty)">
+                    <span *ngIf="registerForm.get('password')?.errors?.['required']">
+                      La contraseña es obligatoria.
+                    </span>
+                    <span *ngIf="registerForm.get('password')?.errors?.['minlength'] && !registerForm.get('password')?.errors?.['required']">
+                      La contraseña debe tener al menos 6 caracteres.
+                    </span>
+                    <span *ngIf="registerForm.get('password')?.errors?.['pattern'] && !registerForm.get('password')?.errors?.['minlength']">
+                      Falta añadir al menos 1 letra, 1 número o 1 carácter especial.
+                    </span>
+                  </div>
+                </div>
+
+                <h5 class="text-info border-bottom border-info pb-2 mt-4">Información Personal</h5>
+                <div class="col-md-4">
+                  <label class="form-label">
+                    Nombre <span class="text-danger fw-bold" *ngIf="!registerForm.get('nombre')?.value">*</span>
+                  </label>
+                  <input type="text" 
+                         formControlName="nombre" 
+                         class="form-control glass-panel glass-input"
+                         [ngClass]="{'is-invalid': registerForm.get('nombre')?.invalid && (registerForm.get('nombre')?.touched || registerForm.get('nombre')?.dirty)}">
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('nombre')?.invalid && (registerForm.get('nombre')?.touched || registerForm.get('nombre')?.dirty)">
+                    <span *ngIf="registerForm.get('nombre')?.errors?.['required']">El nombre es obligatorio.</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">
+                    Primer Apellido <span class="text-danger fw-bold" *ngIf="!registerForm.get('apellido_1')?.value">*</span>
+                  </label>
+                  <input type="text" 
+                         formControlName="apellido_1" 
+                         class="form-control glass-panel glass-input"
+                         [ngClass]="{'is-invalid': registerForm.get('apellido_1')?.invalid && (registerForm.get('apellido_1')?.touched || registerForm.get('apellido_1')?.dirty)}">
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('apellido_1')?.invalid && (registerForm.get('apellido_1')?.touched || registerForm.get('apellido_1')?.dirty)">
+                    <span *ngIf="registerForm.get('apellido_1')?.errors?.['required']">El primer apellido es obligatorio.</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Segundo Apellido</label>
+                  <input type="text" formControlName="apellido_2" class="form-control glass-panel glass-input">
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">
+                    NIF / DNI <span class="text-danger fw-bold" *ngIf="!registerForm.get('nif')?.value">*</span>
+                  </label>
+                  <input type="text" 
+                         formControlName="nif" 
+                         class="form-control glass-panel glass-input"
+                         [ngClass]="{'is-invalid': registerForm.get('nif')?.invalid && (registerForm.get('nif')?.touched || registerForm.get('nif')?.dirty)}">
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('nif')?.invalid && (registerForm.get('nif')?.touched || registerForm.get('nif')?.dirty)">
+                    <span *ngIf="registerForm.get('nif')?.errors?.['required']">El NIF / DNI es obligatorio.</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">
+                    Teléfono <span class="text-danger fw-bold" *ngIf="!registerForm.get('telefono')?.value">*</span>
+                  </label>
+                  <input type="text" 
+                         formControlName="telefono" 
+                         class="form-control glass-panel glass-input"
+                         [ngClass]="{'is-invalid': registerForm.get('telefono')?.invalid && (registerForm.get('telefono')?.touched || registerForm.get('telefono')?.dirty)}">
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('telefono')?.invalid && (registerForm.get('telefono')?.touched || registerForm.get('telefono')?.dirty)">
+                    <span *ngIf="registerForm.get('telefono')?.errors?.['required']">El teléfono es obligatorio.</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">
+                    Fecha Nacimiento <span class="text-danger fw-bold" *ngIf="!registerForm.get('fecha_nacimiento')?.value">*</span>
+                  </label>
+                  <input type="date" 
+                         formControlName="fecha_nacimiento" 
+                         class="form-control glass-panel glass-input"
+                         [ngClass]="{'is-invalid': registerForm.get('fecha_nacimiento')?.invalid && (registerForm.get('fecha_nacimiento')?.touched || registerForm.get('fecha_nacimiento')?.dirty)}">
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('fecha_nacimiento')?.invalid && (registerForm.get('fecha_nacimiento')?.touched || registerForm.get('fecha_nacimiento')?.dirty)">
+                    <span *ngIf="registerForm.get('fecha_nacimiento')?.errors?.['required']">La fecha es obligatoria.</span>
+                  </div>
+                </div>
+
+                <h5 class="text-info border-bottom border-info pb-2 mt-4">Dirección y Datos Bancarios</h5>
+                
+                <div class="col-md-12">
+                  <label class="form-label">
+                    Dirección <span class="text-danger fw-bold" *ngIf="!registerForm.get('direccion')?.value">*</span>
+                  </label>
+                  <input type="text" 
+                         formControlName="direccion" 
+                         class="form-control glass-panel glass-input"
+                         [ngClass]="{'is-invalid': registerForm.get('direccion')?.invalid && (registerForm.get('direccion')?.touched || registerForm.get('direccion')?.dirty)}">
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('direccion')?.invalid && (registerForm.get('direccion')?.touched || registerForm.get('direccion')?.dirty)">
+                    <span *ngIf="registerForm.get('direccion')?.errors?.['required']">La dirección es obligatoria.</span>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">
+                    Población <span class="text-danger fw-bold" *ngIf="!registerForm.get('id_poblacion')?.value">*</span>
+                  </label>
+                  <select formControlName="id_poblacion" 
+                          class="form-select glass-panel glass-input" 
+                          (change)="onLocalityChange()"
+                          [ngClass]="{'is-invalid': registerForm.get('id_poblacion')?.invalid && (registerForm.get('id_poblacion')?.touched || registerForm.get('id_poblacion')?.dirty)}">
+                    <option value="" disabled selected>Selecciona una población...</option>
+                    <option *ngFor="let loc of localitiesList" [value]="loc.id_poblacion">
+                      {{ loc.nombre }}
+                    </option>
+                  </select>
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('id_poblacion')?.invalid && (registerForm.get('id_poblacion')?.touched || registerForm.get('id_poblacion')?.dirty)">
+                    <span *ngIf="registerForm.get('id_poblacion')?.errors?.['required']">La población es obligatoria.</span>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">C.P.</label>
+                  <input type="text" 
+                         formControlName="cp" 
+                         class="form-control glass-panel glass-input text-muted" 
+                         style="background-color: #e9ecef;">
+                </div>
+                
+                <div class="col-md-4">
+                  <label class="form-label">Provincia</label>
+                  <input type="text" 
+                         formControlName="provincia" 
+                         class="form-control glass-panel glass-input text-muted" 
+                         style="background-color: #e9ecef;">
+                </div>
+
+                <div class="col-md-12">
+                  <label class="form-label">
+                    Código IBAN <span class="text-danger fw-bold" *ngIf="!registerForm.get('iban')?.value">*</span>
+                  </label>
+                  <input type="text" 
+                         formControlName="iban" 
+                         class="form-control glass-panel glass-input" 
+                         placeholder="ES0000..."
+                         [ngClass]="{'is-invalid': registerForm.get('iban')?.invalid && (registerForm.get('iban')?.touched || registerForm.get('iban')?.dirty)}">
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('iban')?.invalid && (registerForm.get('iban')?.touched || registerForm.get('iban')?.dirty)">
+                    <span *ngIf="registerForm.get('iban')?.errors?.['required']">El código IBAN es obligatorio.</span>
+                  </div>
+                </div>
+
+                <h5 class="text-info border-bottom border-info pb-2 mt-4">Configuración del Perfil</h5>
+                
+                <div class="col-md-6">
+                  <label class="form-label">
+                    Género <span class="text-danger fw-bold" *ngIf="!registerForm.get('genero')?.value">*</span>
+                  </label>
+                  <select formControlName="genero" class="form-select glass-panel glass-input" [ngClass]="{'is-invalid': registerForm.get('genero')?.invalid && (registerForm.get('genero')?.touched || registerForm.get('genero')?.dirty)}">
+                    <option value="" disabled selected>Selecciona un género...</option>
+                    <option value="masculino">Masculino</option>
+                    <option value="femenino">Femenino</option>
+                    <option value="otro">Otro</option>
+                  </select>
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('genero')?.invalid && (registerForm.get('genero')?.touched || registerForm.get('genero')?.dirty)">
+                    <span *ngIf="registerForm.get('genero')?.errors?.['required']">Debes seleccionar un género.</span>
+                  </div>
+                </div>
+                
+                <div class="col-md-6">
+                  <label class="form-label">
+                    Nivel de Tenis <span class="text-danger fw-bold" *ngIf="!registerForm.get('nivel_tenis')?.value">*</span>
+                  </label>
+                  <select formControlName="nivel_tenis" class="form-select glass-panel glass-input" [ngClass]="{'is-invalid': registerForm.get('nivel_tenis')?.invalid && (registerForm.get('nivel_tenis')?.touched || registerForm.get('nivel_tenis')?.dirty)}">
+                    <option value="" disabled selected>Selecciona un nivel...</option>
+                    <option value="tenis base">Tenis Base</option>
+                    <option value="pre-competicion">Pre-competición</option>
+                    <option value="competicion">Competición</option>
+                  </select>
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('nivel_tenis')?.invalid && (registerForm.get('nivel_tenis')?.touched || registerForm.get('nivel_tenis')?.dirty)">
+                    <span *ngIf="registerForm.get('nivel_tenis')?.errors?.['required']">Debes seleccionar un nivel.</span>
+                  </div>
+                </div>
+
+                <div class="col-12 mt-4">
+                  <div class="form-check">
+                    <input type="checkbox" 
+                           formControlName="acepta_privacidad" 
+                           id="privacidad" 
+                           class="form-check-input shadow-none"
+                           [ngClass]="{'is-invalid': registerForm.get('acepta_privacidad')?.invalid && (registerForm.get('acepta_privacidad')?.touched || registerForm.get('acepta_privacidad')?.dirty)}">
+                    <label for="privacidad" class="form-check-label text-white ms-2">
+                      Acepto los términos de privacidad. 
+                      <span class="text-danger fw-bold" *ngIf="!registerForm.get('acepta_privacidad')?.value">*</span>
+                    </label>
+                  </div>
+                  <div class="text-danger small mt-1" *ngIf="registerForm.get('acepta_privacidad')?.invalid && (registerForm.get('acepta_privacidad')?.touched || registerForm.get('acepta_privacidad')?.dirty)">
+                    <span *ngIf="registerForm.get('acepta_privacidad')?.errors?.['required']">Debes aceptar los términos de privacidad.</span>
+                  </div>
+                </div>
+
+                <div class="col-12 d-flex flex-column align-items-center mt-4">
+                  <re-captcha formControlName="recaptchaToken" [siteKey]="recaptchaSiteKey"></re-captcha>
+                  
+                  <div class="text-danger small mt-2" *ngIf="registerForm.get('recaptchaToken')?.invalid && (registerForm.get('recaptchaToken')?.touched || registerForm.get('recaptchaToken')?.dirty)">
+                    <span class="fw-bold">Verificación de seguridad obligatoria.</span>
+                  </div>
+                </div>
+
+                <div class="col-12 text-center mt-4">
+                  <button type="submit" class="btn btn-primary w-50 fw-bold py-2">Registrar</button>
+                </div>
+                
+                <div class="col-12 text-center mt-3">
+                  <a routerLink="/login" class="text-info fw-bold text-decoration-underline">Volver al inicio de sesión</a>
+                </div>
+
+              </div>
+            </form>
+
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>

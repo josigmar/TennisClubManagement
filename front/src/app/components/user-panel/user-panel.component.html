@@ -1,0 +1,255 @@
+<div class="container mt-5">
+  <div class="row">
+    
+    <div class="col-12 mb-4">
+      <div class="card shadow">
+        <div class="card-header glass-panel glass-bg-info text-white d-flex justify-content-between align-items-center">
+          <h4 class="text-white">{{ userRole === 'admin' ? 'Gestión de Usuarios' : 'Mi Perfil' }}</h4>
+        </div>
+        <div class="card-body glass-panel glass-bg-light">
+          <p class="mb-0 text-white">Bienvenido al sistema. Tu nivel de acceso actual es: 
+            <span class="badge bg-warning text-dark text-uppercase">{{ userRole }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 mb-4" *ngIf="successMessage || errorMessage">
+      <div *ngIf="successMessage" class="alert alert-success shadow-sm d-flex align-items-center mb-0 fade show" role="alert">
+        <span class="me-2 fw-bold">✓</span>
+        <div>{{ successMessage }}</div>
+      </div>
+      
+      <div *ngIf="errorMessage" class="alert alert-danger shadow-sm d-flex align-items-center mb-0 fade show" role="alert">
+        <span class="me-2 fw-bold">⚠</span>
+        <div>{{ errorMessage }}</div>
+      </div>
+    </div>
+
+    <div class="col-md-12 mb-4" *ngIf="userRole === 'admin'">
+      <div class="alert alert-warning shadow-sm mb-0">
+        <strong>Modo Administrador:</strong> Tienes acceso a la gestión total de todos los usuarios registrados.
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card shadow">
+        <div class="card-header glass-panel glass-bg-secondary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">{{ userRole === 'admin' ? 'Listado de Socios y Administradores' : 'Mis Datos Personales' }}</h5>
+        </div>
+        <div class="card-body p-0">
+          
+          <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 text-center align-middle">
+              <thead class="table-dark">
+                <tr>
+                  <th>Nombre Completo</th>
+                  <th>Email</th>
+                  <th>Teléfono</th>
+                  <th>Nivel</th>
+                  <th>Rol</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let user of users">
+                  <td class="fw-bold">{{ user.nombre }} {{ user.apellido_1 }} {{ user.apellido_2 }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>{{ user.telefono }}</td>
+                  <td>{{ user.nivel_tenis || 'No definido' }}</td>
+                  <td>
+                    <span class="badge" 
+                          [ngClass]="{
+                            'bg-primary': user.rol === 'admin',
+                            'bg-secondary': user.rol === 'user'
+                          }">
+                      {{ user.rol | uppercase }}
+                    </span>
+                  </td>
+                  <td>
+                    <button class="btn btn-outline-primary btn-sm me-2" 
+                            (click)="openEditModal(user)">Editar</button>
+                    
+                    <button class="btn btn-outline-danger btn-sm" 
+                            (click)="confirmDelete(user.id_usuario)">Eliminar</button>
+                  </td>
+                </tr>
+
+                <tr *ngIf="users.length === 0 && !errorMessage">
+                  <td colspan="6" class="py-4 text-muted">
+                    <em>No se encontraron usuarios en el sistema.</em>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Editar Perfil</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="resetForm()"></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveUser()" #userForm="ngForm">
+          
+          <h6 class="text-primary border-bottom pb-2 mb-3">Datos Personales</h6>
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Nombre</label>
+              <input type="text" class="form-control" [(ngModel)]="editingUser.nombre" name="nombre" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Primer Apellido</label>
+              <input type="text" class="form-control" [(ngModel)]="editingUser.apellido_1" name="apellido_1" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Segundo Apellido</label>
+              <input type="text" class="form-control" [(ngModel)]="editingUser.apellido_2" name="apellido_2">
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <label class="form-label">DNI / NIF</label>
+              <input type="text" class="form-control" [(ngModel)]="editingUser.nif" name="nif" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Fecha Nacimiento</label>
+              <input type="date" class="form-control" [(ngModel)]="editingUser.fecha_nacimiento" name="fecha_nacimiento">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Género</label>
+              <select class="form-select" [(ngModel)]="editingUser.genero" name="genero">
+                <option value="masculino">Masculino</option>
+                <option value="femenino">Femenino</option>
+                <option value="otro">Otro</option>
+              </select>
+            </div>
+          </div>
+
+          <h6 class="text-primary border-bottom pb-2 mb-3">Contacto y Acceso</h6>
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-control" [(ngModel)]="editingUser.email" name="email" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Teléfono</label>
+              <input type="text" class="form-control" [(ngModel)]="editingUser.telefono" name="telefono" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Nueva Contraseña</label>
+              <input type="password" class="form-control" [(ngModel)]="editingUser.password" name="password" placeholder="Dejar en blanco para no cambiar">
+            </div>
+          </div>
+
+          <h6 class="text-primary border-bottom pb-2 mb-3">Dirección y Facturación</h6>
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <label class="form-label">Dirección</label>
+              <input type="text" class="form-control" [(ngModel)]="editingUser.direccion" name="direccion">
+            </div>
+          </div>
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <label class="form-label">Población</label>
+              <select class="form-select" [(ngModel)]="editingUser.id_poblacion" name="id_poblacion" (change)="onLocalityChange()">
+                <option value="" disabled selected>Selecciona una población...</option>
+                <option *ngFor="let loc of localitiesList" [value]="loc.id_poblacion">
+                  {{ loc.nombre }}
+                </option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label">C.P.</label>
+              <input type="text" class="form-control bg-light" [(ngModel)]="editingUser.cp" name="cp" readonly>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Provincia</label>
+              <input type="text" class="form-control bg-light" [(ngModel)]="editingUser.provincia" name="provincia" readonly>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">IBAN Bancario</label>
+              <input type="text" class="form-control" [(ngModel)]="editingUser.iban" name="iban">
+            </div>
+          </div>
+
+          <h6 class="text-primary border-bottom pb-2 mb-3">Opciones del Club</h6>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Nivel de Tenis</label>
+              <select class="form-select" [(ngModel)]="editingUser.nivel_tenis" name="nivel_tenis">
+                <option value="tenis base">Tenis Base</option>
+                <option value="pre-competicion">Pre-Competición</option>
+                <option value="competicion">Competición</option>
+              </select>
+            </div>
+            <div class="col-md-6" *ngIf="userRole === 'admin'">
+              <label class="form-label fw-bold text-danger">Rol del Sistema</label>
+              <select class="form-select border-danger" [(ngModel)]="editingUser.rol" name="rol">
+                <option value="user">Usuario Estándar</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer mt-4">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" (click)="resetForm()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="!userForm.form.valid">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="selfDemotionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow border-0 border-top border-warning border-4">
+      <div class="modal-body text-center py-5">
+        <div class="mb-3">
+          <span style="font-size: 3rem;">⚠️</span>
+        </div>
+        <h4 class="mb-3 fw-bold text-dark">Nivel de Acceso Modificado</h4>
+        <p class="text-muted mb-4 px-3">
+          Has modificado tu propio rol del sistema. Por motivos de seguridad y para aplicar los nuevos permisos, es necesario que vuelvas a iniciar sesión.
+        </p>
+        <button type="button" class="btn btn-warning px-5 fw-bold text-dark shadow-sm" (click)="executeSelfDemotionLogout()">
+          Entendido, cerrar sesión
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow border-0 border-top border-danger border-4">
+      <div class="modal-header bg-white border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center pb-4 px-4">
+        <div class="mb-3">
+          <span style="font-size: 3.5rem; color: #dc3545;">🗑️</span>
+        </div>
+        <h4 class="mb-3 fw-bold text-dark">¿Eliminar cuenta?</h4>
+        <p class="text-muted mb-4">
+          ¿Estás seguro de que deseas eliminar esta cuenta? Esta acción <strong>no se puede deshacer</strong> y se perderán todos los datos asociados.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+          <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-danger px-4 fw-bold shadow-sm" (click)="executeDelete()">Sí, eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

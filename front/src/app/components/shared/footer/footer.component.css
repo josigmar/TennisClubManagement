@@ -1,0 +1,16 @@
+.z-index-footer {
+  position: relative;
+  z-index: 10;
+}
+
+.hover-white {
+  transition: color 0.3s ease;
+}
+
+.hover-white:hover {
+  color: #ffffff !important;
+}
+
+footer .text-muted {
+  color: rgba(255, 255, 255, 0.6) !important;
+}

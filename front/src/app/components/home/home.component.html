@@ -1,0 +1,69 @@
+<div class="container z-index-content w-100 mb-5">
+  
+  <div class="text-center text-white mb-5 shadow-text">
+    <h1 class="display-3 fw-bold">Club de Tenis</h1>
+    <p class="lead">Bienvenido a tu club deportivo</p>
+  </div>
+
+  <div id="homeCarousel" class="carousel slide carousel-fade shadow-lg rounded overflow-hidden mx-auto" data-bs-ride="carousel" style="max-width: 800px; width: 100%;">
+    
+    <div class="carousel-indicators">
+      
+      <button type="button" data-bs-target="#homeCarousel" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 0"></button>
+      
+      <button *ngFor="let news of newsList; let i = index" 
+              type="button" 
+              data-bs-target="#homeCarousel" 
+              [attr.data-bs-slide-to]="i + 1" 
+              [attr.aria-label]="'Slide ' + (i + 1)">
+      </button>
+
+    </div>
+
+    <div class="carousel-inner glass-panel glass-bg-light">
+      
+      <div class="carousel-item active">
+        <div class="custom-slide-box d-flex flex-column justify-content-center align-items-center p-5 text-center" style="min-height: 450px;">
+          <h2 class="text-dark fw-bold">Únete a nuestro Club</h2>
+          <p class="text-dark mt-3 px-md-4">Disfruta de las mejores instalaciones, participa en torneos y reserva tus pistas fácilmente desde cualquier dispositivo.</p>
+          <div class="d-flex gap-3 mt-4">
+            <a routerLink="/register" class="btn btn-dark fw-bold px-4 shadow-sm">Hazte Socio</a>
+            <a routerLink="/login" class="btn btn-outline-dark fw-bold px-4 shadow-sm">Iniciar Sesión</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="carousel-item" *ngFor="let news of newsList">
+        <div class="custom-slide-box d-flex flex-column justify-content-center align-items-center p-5 text-center" style="min-height: 450px;">
+          
+          <div class="w-100 mb-4 rounded overflow-hidden shadow-sm border border-secondary border-opacity-25" style="height: 220px; max-width: 500px;">
+            <img *ngIf="news.imagen" 
+                 [src]="'/images/news/' + news.imagen" 
+                 class="w-100 h-100" 
+                 style="object-fit: cover;" 
+                 alt="Imagen de la noticia">
+            
+            <div *ngIf="!news.imagen" class="bg-secondary bg-opacity-25 w-100 h-100 d-flex justify-content-center align-items-center">
+              <i class="bi bi-image text-dark opacity-50" style="font-size: 3rem;"></i>
+            </div>
+          </div>
+
+          <h3 class="text-dark fw-bold mb-3">{{ news.titulo }}</h3>
+          <a routerLink="/news" class="btn btn-outline-dark fw-bold px-4 mt-2 shadow-sm">Leer Noticia Completa</a>
+          
+        </div>
+      </div>
+
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#homeCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon shadow" aria-hidden="true"></span>
+      <span class="visually-hidden">Anterior</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#homeCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon shadow" aria-hidden="true"></span>
+      <span class="visually-hidden">Siguiente</span>
+    </button>
+    
+  </div>
+</div>

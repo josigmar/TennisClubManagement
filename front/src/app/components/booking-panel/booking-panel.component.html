@@ -1,0 +1,219 @@
+<div class="container mt-5">
+  <div class="row">
+    
+    <div class="col-12 mb-4">
+      <div class="card shadow">
+        <div class="card-header glass-panel glass-bg-info text-white d-flex justify-content-between align-items-center">
+          <h4 class="text-white">Gestión de Reservas</h4>
+        </div>
+        <div class="card-body glass-panel glass-bg-light">
+          <p class="mb-0 text-white">Bienvenido al sistema. Tu nivel de acceso actual es: 
+            <span class="badge bg-warning text-dark text-uppercase">{{ userRole }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 mb-4" *ngIf="successMessage || errorMessage">
+      <div *ngIf="successMessage" class="alert alert-success shadow-sm d-flex align-items-center mb-0 fade show">
+        <span class="me-2 fw-bold">✓</span>
+        <div>{{ successMessage }}</div>
+      </div>
+      <div *ngIf="errorMessage" class="alert alert-danger shadow-sm d-flex align-items-center mb-0 fade show">
+        <span class="me-2 fw-bold">⚠</span>
+        <div>{{ errorMessage }}</div>
+      </div>
+    </div>
+
+    <div class="col-md-12 mb-4" *ngIf="userRole === 'admin'">
+      <div class="alert alert-warning shadow-sm">
+        <strong>Modo Administrador:</strong> Tienes acceso a la gestión total de las pistas y los usuarios.
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="card shadow">
+        <div class="card-header glass-panel glass-bg-secondary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Cuadrante de Reservas</h5>
+          <button class="btn btn-sm btn-light" (click)="openNewModal()">Nueva Reserva</button>
+        </div>
+        <div class="card-body p-0">
+          
+          <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0 text-center align-middle">
+              <thead class="table-dark">
+                <tr>
+                  <th>Pista</th>
+                  <th>Fecha</th>
+                  <th>Inicio</th>
+                  <th>Fin</th>
+                  <th>Usuario</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let booking of bookings">
+                  <td class="fw-bold">{{ booking.nombre_pista }}</td>
+                  <td>{{ booking.fecha | date:'dd/MM/yyyy' }}</td>
+                  <td>{{ booking.hora_inicio }}</td>
+                  <td>{{ booking.hora_fin }}</td>
+                  <td>{{ booking.nombre }} {{ booking.apellido_1 }}</td>
+                  <td>
+                    <span class="badge" 
+                          [ngClass]="{
+                            'bg-success': booking.estado_reserva === 'activa',
+                            'bg-danger': booking.estado_reserva === 'cancelada',
+                            'bg-dark': booking.estado_reserva === 'vencida',
+                            'bg-warning text-dark': booking.estado_reserva !== 'activa' && booking.estado_reserva !== 'cancelada' && booking.estado_reserva !== 'vencida'
+                          }">
+                      {{ booking.estado_reserva | uppercase }}
+                    </span>
+                  </td>
+                  <td>
+                    <button class="btn btn-outline-primary btn-sm me-2" 
+                            (click)="openEditModal(booking)">Editar</button>
+                    
+                    <button *ngIf="booking.estado_reserva === 'activa' || (booking.estado_reserva === 'vencida' && userRole === 'admin')" 
+                            class="btn btn-outline-warning btn-sm me-2" 
+                            (click)="promptCancel(booking.id_reserva)">
+                      Cancelar
+                    </button>
+
+                    <button *ngIf="booking.estado_reserva === 'cancelada' || (booking.estado_reserva === 'vencida' && userRole === 'admin')" 
+                            class="btn btn-outline-danger btn-sm" 
+                            (click)="promptDelete(booking.id_reserva)">
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+
+                <tr *ngIf="bookings.length === 0 && !errorMessage">
+                  <td colspan="7" class="py-4 text-muted">
+                    <em>No hay reservas registradas en el sistema.</em>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ isEditing ? 'Editar Reserva' : 'Nueva Reserva' }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form (ngSubmit)="saveBooking()" #bookingForm="ngForm">
+          
+          <div class="mb-3" *ngIf="userRole === 'admin'">
+            <label class="form-label text-primary fw-bold">Asignar a Usuario</label>
+            <select class="form-select border-primary" [(ngModel)]="newBooking.userId" name="userId" required>
+              <option value="" disabled selected>Selecciona un usuario...</option>
+              <option *ngFor="let user of usersList" [value]="user.id_usuario">
+                {{ user.nombre }} {{ user.apellido_1 }} ({{ user.email }})
+              </option>
+            </select>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label">Pista</label>
+            <select class="form-select" [(ngModel)]="newBooking.courtId" name="courtId" required>
+              <option value="" disabled selected>Selecciona una pista...</option>
+              <option *ngFor="let court of courtsList" [value]="court.id_pista">
+                {{ court.nombre_pista }}
+              </option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Fecha</label>
+            <input type="date" class="form-control" 
+                   [(ngModel)]="newBooking.date" 
+                   name="date" 
+                   [min]="minDate" 
+                   required>
+          </div>
+
+          <div class="row">
+            <div class="col-6">
+              <label class="form-label">Inicio</label>
+              <select class="form-select" [(ngModel)]="newBooking.startTime" name="startTime" required>
+                <option value="" disabled selected>--:--</option>
+                <option *ngFor="let time of timeSlots" [value]="time">{{ time | slice:0:5 }}</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Fin</label>
+              <select class="form-select" [(ngModel)]="newBooking.endTime" name="endTime" required>
+                <option value="" disabled selected>--:--</option>
+                <option *ngFor="let time of timeSlots" [value]="time">{{ time | slice:0:5 }}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="modal-footer mt-4">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" (click)="resetForm()">Cancelar</button>
+            <button type="submit" class="btn btn-primary" [disabled]="!bookingForm.form.valid">
+                {{ isEditing ? 'Guardar Cambios' : 'Confirmar Reserva' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow border-0 border-top border-warning border-4">
+      <div class="modal-header bg-white border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center pb-4 px-4">
+        <div class="mb-3">
+          <span style="font-size: 3.5rem; color: #ffc107;">⚠️</span>
+        </div>
+        <h4 class="mb-3 fw-bold text-dark">¿Cancelar reserva?</h4>
+        <p class="text-muted mb-4">
+          ¿Estás seguro de que deseas cancelar esta reserva? La pista quedará libre para otros usuarios.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+          <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Atrás</button>
+          <button type="button" class="btn btn-warning text-dark px-4 fw-bold shadow-sm" (click)="executeCancel()">Sí, cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow border-0 border-top border-danger border-4">
+      <div class="modal-header bg-white border-0 pb-0">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center pb-4 px-4">
+        <div class="mb-3">
+          <span style="font-size: 3.5rem; color: #dc3545;">🗑️</span>
+        </div>
+        <h4 class="mb-3 fw-bold text-dark">¿Eliminar reserva?</h4>
+        <p class="text-muted mb-4">
+          ¿Estás seguro de que deseas eliminar este registro definitivamente del historial? Esta acción <strong>no se puede deshacer</strong>.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+          <button type="button" class="btn btn-secondary px-4 fw-bold shadow-sm" data-bs-dismiss="modal">Atrás</button>
+          <button type="button" class="btn btn-danger px-4 fw-bold shadow-sm" (click)="executeDelete()">Sí, eliminar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,29 @@
+services:
+  # 1. BASE DE DATOS
+  db:
+    image: mariadb:10.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: josemanuelsantamargarita_tfc
+    ports:
+      - "3306:3306"
+    volumes:
+      - ../BBDD/josemanuelsantamargarita_tfc.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # 2. BACKEND API (CodeIgniter 4)
+  api:
+    build: ./back
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+
+  # 3. FRONTEND (Angular)
+  frontend:
+    image: node:20
+    working_dir: /app
+    volumes:
+      - ./front:/app
+    ports:
+      - "4200:4200"
+    command: sh -c "npm install && npx ng serve --host 0.0.0.0"

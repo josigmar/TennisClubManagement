@@ -1,0 +1,16 @@
+# Dependencias
+front/node_modules/
+back/vendor/
+
+# Entornos y variables
+back/.env
+front/src/environments/environment.ts
+front/src/environments/environment.development.ts
+
+# Archivos del sistema y logs
+.DS_Store
+*.log
+
+# Carpetas del IDE
+.vscode/
+.idea/
